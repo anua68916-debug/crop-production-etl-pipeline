@@ -1,2 +1,6 @@
 pandas
 matplotlib
+fastapi
+uvicorn[standard]
+streamlit
+requests

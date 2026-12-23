@@ -1,8 +1,12 @@
 from pathlib import Path
 import pandas as pd
 
+PROJECT_DIR = Path(__file__).resolve().parent
+
 def extract(path="data/crop_production.csv"):
     csv_path = Path(path)
+    if not csv_path.is_absolute():
+        csv_path = PROJECT_DIR / csv_path
 
     if not csv_path.is_file():
         raise FileNotFoundError(

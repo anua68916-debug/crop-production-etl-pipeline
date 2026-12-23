@@ -29,36 +29,69 @@ class TestTransform(unittest.TestCase):
             },
             # These rows should be removed by the cleaning rules.
             {
-                "State_Name": "Karnataka", "District_Name": "Mysuru",
-                "Crop_Year": 2020, "Season": "Rabi", "Crop": "Wheat",
-                "Area": 1, "Production": None,
+                "State_Name": "Karnataka",
+                "District_Name": "Mysuru",
+                "Crop_Year": 2020,
+                "Season": "Rabi",
+                "Crop": "Wheat",
+                "Area": 1,
+                "Production": None,
             },
             {
-                "State_Name": "Karnataka", "District_Name": "Mysuru",
-                "Crop_Year": 2020, "Season": "Rabi", "Crop": "Wheat",
-                "Area": None, "Production": 5,
+                "State_Name": "Karnataka",
+                "District_Name": "Mysuru",
+                "Crop_Year": 2020,
+                "Season": "Rabi",
+                "Crop": "Wheat",
+                "Area": None,
+                "Production": 5,
             },
             {
-                "State_Name": "Karnataka", "District_Name": "Mysuru",
-                "Crop_Year": 2020, "Season": "Rabi", "Crop": "Wheat",
-                "Area": 0, "Production": 5,
+                "State_Name": "Karnataka",
+                "District_Name": "Mysuru",
+                "Crop_Year": 2020,
+                "Season": "Rabi",
+                "Crop": "Wheat",
+                "Area": 0,
+                "Production": 5,
             },
             {
-                "State_Name": "Karnataka", "District_Name": "Mysuru",
-                "Crop_Year": 2020, "Season": "Rabi", "Crop": "Wheat",
-                "Area": 1, "Production": -5,
+                "State_Name": "Karnataka",
+                "District_Name": "Mysuru",
+                "Crop_Year": 2020,
+                "Season": "Rabi",
+                "Crop": "Wheat",
+                "Area": 1,
+                "Production": -5,
             },
             # A valid coconut row checks its separate unit label.
             {
-                "State_Name": "Karnataka", "District_Name": "Mysuru",
-                "Crop_Year": 2020, "Season": "Whole Year", "Crop": "Coconut",
-                "Area": 2, "Production": 200,
+                "State_Name": "Karnataka",
+                "District_Name": "Mysuru",
+                "Crop_Year": 2020,
+                "Season": "Whole Year",
+                "Crop": "Coconut",
+                "Area": 2,
+                "Production": 200,
             },
         ]
 
-        cleaned = transform(pd.DataFrame(rows))
+        quality_report = {}
+        cleaned = transform(pd.DataFrame(rows), quality_report)
 
         self.assertEqual(len(cleaned), 2)
+        self.assertEqual(
+            quality_report,
+            {
+                "rows_before": 7,
+                "duplicate_rows": 1,
+                "missing_production": 1,
+                "missing_area": 1,
+                "non_positive_area": 1,
+                "negative_production": 1,
+                "rows_after": 2,
+            },
+        )
 
         rice = cleaned[cleaned["Crop"] == "Rice"].iloc[0]
         self.assertEqual(rice["State_Name"], "Karnataka")

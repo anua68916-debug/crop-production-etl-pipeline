@@ -1,6 +1,9 @@
 import sqlite3
 import pandas as pd
 import matplotlib.pyplot as plt
+from pathlib import Path
+
+PROJECT_DIR = Path(__file__).resolve().parent
 
 # Coconut is counted in nuts (not tonnes), so we leave it out of tonnes comparisons
 queries = {
@@ -21,8 +24,8 @@ queries = {
         "FROM crop_production WHERE production_unit = 'tonnes' "
         "GROUP BY Crop ORDER BY total_production DESC LIMIT 10",
 
-    "5. Karnataka: top 5 crops by average yield":
-        "SELECT Crop, ROUND(AVG(yield), 2) AS avg_yield, COUNT(*) AS records "
+    "5. Karnataka: top 5 crops by area-weighted yield":
+        "SELECT Crop, ROUND(SUM(Production) / SUM(Area), 2) AS avg_yield, COUNT(*) AS records "
         "FROM crop_production WHERE State_Name = 'Karnataka' "
         "AND production_unit = 'tonnes' "
         "GROUP BY Crop HAVING COUNT(*) >= 20 "
@@ -30,25 +33,31 @@ queries = {
 }
 
 def analyse(db="crops.db"):
-    conn = sqlite3.connect(db)
+    db_path = Path(db)
+    if not db_path.is_absolute():
+        db_path = PROJECT_DIR / db_path
+    conn = sqlite3.connect(db_path)
 
-    for title, sql in queries.items():
-        print("\n" + title)
-        print(pd.read_sql_query(sql, conn).to_string(index=False))
+    try:
+        for title, sql in queries.items():
+            print("\n" + title)
+            print(pd.read_sql_query(sql, conn).to_string(index=False))
 
-    # Chart: top 10 crops by production
-    data = pd.read_sql_query(queries["4. Top 10 crops by total production (tonnes)"], conn)
-    plt.figure(figsize=(10, 5))
-    plt.bar(data["Crop"], data["total_production"], color="teal")
-    plt.title("Top 10 Crops by Total Production (tonnes)")
-    plt.xlabel("Crop")
-    plt.ylabel("Production (tonnes)")
-    plt.xticks(rotation=35, ha="right")
-    plt.tight_layout()
-    plt.savefig("chart.png")
-    print("\nChart saved as chart.png")
-
-    conn.close()
+        # Chart: top 10 crops by production
+        data = pd.read_sql_query(queries["4. Top 10 crops by total production (tonnes)"], conn)
+        plt.figure(figsize=(10, 5))
+        plt.bar(data["Crop"], data["total_production"], color="teal")
+        plt.title("Top 10 Crops by Total Production (tonnes)")
+        plt.xlabel("Crop")
+        plt.ylabel("Production (tonnes)")
+        plt.xticks(rotation=35, ha="right")
+        plt.tight_layout()
+        chart_path = PROJECT_DIR / "chart.png"
+        plt.savefig(chart_path)
+        plt.close()
+        print("\nChart saved as", chart_path)
+    finally:
+        conn.close()
 
 
 if __name__ == "__main__":

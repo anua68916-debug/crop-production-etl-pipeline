@@ -1,4 +1,5 @@
 __pycache__/
+.venv/
 data/crop_production.csv
 crops.db
 Make_sample.py
